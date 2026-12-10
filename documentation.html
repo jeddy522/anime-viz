@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anime Explorer: Documentation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Visualization</a>
+    <a href="documentation.html" class="active">Documentation</a>
+    <a href="#video">Video</a>
+  </nav>
+
+  <main class="doc">
+    <h1>Anime Explorer: Documentation</h1>
+    <p>
+      <span class="todo">Jeddy Thangval</span> &middot; <span class="todo">Visualizing Information 28012</span><br>
+      <a href="index.html">Open the live visualization &rarr;</a>
+    </p>
+  
+
+    <h2>1. Overview and questions</h2>
+    <p>
+      Anime Explorer lets you explore the most-voted anime on MyAnimeList. I designed it
+      around three questions:
+    </p>
+    <ol>
+      <li>Do original anime score higher than adaptations of other media?</li>
+      <li>Are popular titles also highly rated?</li>
+      <li>Which studios have the most popular titles?</li>
+    </ol>
+
+    <h2>2. Dataset and cleaning</h2>
+    <p>
+      The data is the <em>Manga &amp; Anime dataset 2024</em> on Kaggle (file <code>anime.csv</code>),
+      by <span class="todo">Truong-Binh Duong</span>
+      (<a href="https://www.kaggle.com/datasets/duongtruongbinh/manga-and-anime-dataset?resource=download">link to the dataset page</a>; <span class="todo">Public Domain</span>).
+    </p>
+    <p>The original file had 10,000 rows and 15 columns. I cleaned it in Python as follows:</p>
+    <ul>
+      <li><strong>Removed duplicates.</strong> Every anime appeared about twice (10,000 rows but only 4,997 unique titles), so I kept one row per title.</li>
+      <li><strong>Parsed the release year</strong> from the <code>Aired</code> text (for example "Jan 6, 2023 to Mar 24, 2023").</li>
+      <li><strong>Converted Episodes to a number</strong> and dropped 46 titles where it was "Unknown".</li>
+      <li><strong>Kept only the first studio</strong> when several were listed.</li>
+      <li><strong>Shortened Rating</strong> to its code (G, PG, PG-13, R, R+).</li>
+      <li><strong>Dropped titles with fewer than 1,000 votes</strong> to reduce noise.</li>
+      <li><strong>Dropped unneeded columns</strong> (Ranked, Status, Premiered, Producers, Licensors, Duration).</li>
+    </ul>
+    <p>
+      The result is <a href="data/anime_clean.csv">anime_clean.csv</a>, with 4,667 anime and 9 attributes: Title, Score, Vote, Popularity, Episodes,
+      Year, Source, Studio, Rating. The visualization uses Title, Score, Vote, Popularity (for the
+      "top 500" studio measure), Year, Source and Studio.
+    </p>
+
+    <h2>3. Design process</h2>
+    <h3>Initial sketches</h3>
+    <figure>
+      <img src="images/sketch1.jpeg" alt="Initial sketch of the layout">
+      <figcaption>Figure: My initial sketch. I first planned to use only bar charts, but added a scatterplot because it shows the relationship between two quantitative variables (votes and score), which bars cannot show. I also sketched vertical bars because I thought they would be easier to read.</figcaption>
+    </figure>
+  
+
+    <h3>How the design changed</h3>
+    <ul>
+      <li>
+        <strong>Genre question replaced.</strong> I first wanted to ask which genres are most popular, but this
+        dataset has no genre column. I changed the question to which <em>studios</em> have the most popular titles.
+      </li>
+      <li>
+        <strong>Popularity rank replaced by votes on the x-axis.</strong> My first scatterplot used the popularity
+        rank, where 1 means most popular, so larger numbers meant <em>less</em> popular and the trend ran
+        backwards from what people expect. I switched to number of votes (log scale), so more popular is
+        further right.
+      </li>
+      <li>
+        <strong>Added linked filtering.</strong> With 4,667 dots it was impossible to see by eye how sources differ, so I
+        added bar charts that filter the scatterplot when clicked.
+      </li>
+      <li>
+        <strong>Added a measure dropdown for studios.</strong> "Most popular" can be measured several ways, so the user
+        can switch between three.
+      </li>
+      <li><strong>Vertical bars changed to horizontal.</strong> Labels such as "Light novel" and studio names like "Kyoto Animation" were too long to fit under vertical bars, so I switched to horizontal bars, which keep the labels readable.</li>
+      <li><span class="todo"></span></li>
+    </ul>
+
+    <h2>4. Rationale for design choices</h2>
+    <h3>Scatterplot (votes vs. score)</h3>
+    <ul>
+      <li><strong>Position encodes the two quantitative variables</strong>, since position is the most accurate channel for comparing numbers.</li>
+      <li><strong>Log scale on votes.</strong> Votes range from about 1,000 to 2.7 million. On a linear axis nearly every dot would be crushed against the left edge.</li>
+      <li><strong>Color encodes source.</strong> Source is categorical, so I used distinct hues. I show the six most common sources and group the rest as "Other" so the legend stays readable.</li>
+      <li><strong>Semi-transparent dots</strong> reveal density where many titles overlap.</li>
+      <li><strong>Tooltip on hover</strong> gives exact details (title, score, votes, year, studio, source) without cluttering the chart.</li>
+    </ul>
+    <h3>Average score by source (bar chart)</h3>
+    <ul>
+      <li><strong>Bars start at zero.</strong> Averages are all between about 7.2 and 7.6, so a truncated axis would exaggerate small differences. The exact values and the number of titles (n) are written on the bars.</li>
+      <li><strong>Horizontal bars, sorted</strong>, so labels are readable and the ranking is obvious.</li>
+      <li><strong>Same colors as the scatterplot</strong>, so each bar acts as a second legend.</li>
+    </ul>
+    <h3>Studio chart</h3>
+    <ul>
+      <li><strong>Top 10 only</strong>, because there are over 300 studios.</li>
+      <li><strong>A single color</strong>, since studio is not encoded by color elsewhere and 10 more hues would compete with the source colors.</li>
+      <li><strong>Dropdown for the measure.</strong> The "average votes" option requires 5+ titles so a studio with one big hit doesn't dominate.</li>
+    </ul>
+    <h3>Timeline</h3>
+    <ul>
+      <li>A line chart suits change over time. A gray line shows all titles; a red line shows only the current selection, so you can compare against the whole.</li>
+    </ul>
+    <h3>Layout and interaction</h3>
+    <ul>
+      <li>Each chart sits under the question it answers.</li>
+      <li>Selecting bars <strong>fades</strong> non-matching dots rather than removing them, so the selection stays in context.</li>
+      <li>The source and studio filters combine, so the user can ask more specific questions.</li>
+    </ul>
+    
+
+    <h2>5. Findings</h2>
+
+    <h3>Q1: Do original anime score higher than adaptations?</h3>
+    <p>
+      Not really. Original anime average 7.38, which is below manga adaptations (7.51), novel adaptations (7.53),
+      web manga (7.45) and light novel adaptations (7.44). Only game adaptations score lower (7.23). The differences are small
+      (about 0.1 to 0.3 points), and each source includes both highly rated and poorly rated titles.
+    </p>
+    <figure>
+      <img src="images/finding1.png" alt="Source bar chart with Original selected">
+      <figcaption>Figure 1: Original anime selected. Their dots spread across the whole score range, and their average (7.38) is lower than manga adaptations (7.51).</figcaption>
+    </figure>
+
+    <h3>Q2: Are popular titles also highly rated?</h3>
+    <p>
+      Yes, moderately. The rank correlation between votes and score is about 0.45. The 980 titles with 100,000 or more votes average a score of
+      7.8, while the 1,545 titles with under 10,000 votes average 7.23. It is a tendency, not a rule: even among the most-voted
+      titles, scores range widely.
+    </p>
+    <figure>
+      <img src="images/finding2.png" alt="Scatterplot of votes vs score">
+      <figcaption>Figure 2: Votes vs. score. Titles with more votes tend to have higher scores, though the spread is wide.</figcaption>
+    </figure>
+
+    <h3>Q3: Which studios have the most popular titles?</h3>
+    <p>The answer depends on how "popular" is measured:</p>
+    <table>
+      <tr><th>Measure</th><th>Top studios</th></tr>
+      <tr><td>Titles in the top 500 most popular</td><td>A-1 Pictures (37), Madhouse (32), J.C.Staff (30), Bones (27), Kyoto Animation (22)</td></tr>
+      <tr><td>Total votes</td><td>A-1 Pictures, Madhouse, Bones, J.C.Staff, Kyoto Animation</td></tr>
+      <tr><td>Average votes per title (5+ titles)</td><td>White Fox, CoMix Wave Films, Wit Studio, Studio Bind, Arms</td></tr>
+    </table>
+    <p>
+      The first two measures reward studios with large catalogs and give nearly the same list. The average-votes measure
+      brings up smaller studios whose titles are each very popular.
+    </p>
+    <figure>
+      <img src="images/finding3.png" alt="Studio chart">
+      <figcaption>Figure 3: Studios ranked by number of titles in the top 500 most popular. A-1 Pictures (37) and Madhouse (32) lead.</figcaption>
+    </figure>
+
+    <h3>Limitations</h3>
+    <ul>
+      <li>The dataset covers only highly ranked titles with at least 1,000 votes, so the lowest-scoring anime are absent (scores start near 6.8).</li>
+      <li>2024 contains only a few titles, so the end of the timeline is incomplete.</li>
+      <li>Only the first listed studio is used for each title.</li>
+    </ul>
+
+    <h2 id="video">6. Video walkthrough</h2>
+    <div class="video-wrap">
+      <!-- Replace VIDEO_ID with the ID from your YouTube link (the part after v=) -->
+      <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Anime Explorer walkthrough" allowfullscreen></iframe>
+    </div>
+
+    <h2>7. Credits</h2>
+    <ul>
+      <li>Data: <span class="todo">Manga & Anime Dataset 2024, Truong-Binh Duong</span></li>
+      <li>Built with <a href="https://d3js.org/">D3.js</a> v7.</li>
+    </ul>
+  </main>
+</body>
+</html>

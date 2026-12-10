@@ -1,0 +1,77 @@
+:root {
+  --accent: #4e79a7;
+  --text: #222;
+  --muted: #555;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.5;
+}
+
+nav {
+  background: var(--accent);
+  padding: 10px 24px;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-right: 22px;
+  font-weight: 500;
+  padding-bottom: 2px;
+}
+nav a:hover { border-bottom: 2px solid white; }
+nav a.active { border-bottom: 2px solid white; }
+
+header, footer, .charts, main.doc {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+header h1 { margin-bottom: 4px; }
+.intro { margin: 0 0 4px; max-width: 760px; color: var(--muted); }
+#status { margin: 0; font-size: 12px; color: #888; }
+
+h2 { font-size: 18px; margin: 18px 0 4px; }
+.hint { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+
+.charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.tooltip {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  background: white;
+  border: 1px solid #999;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+select { font-size: 13px; padding: 2px 4px; }
+
+footer {
+  margin: 32px 0 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Documentation page */
+main.doc { max-width: 860px; margin: 0 auto; padding-bottom: 48px; }
+main.doc img { max-width: 100%; border: 1px solid #ddd; border-radius: 4px; }
+main.doc figure { margin: 16px 0; }
+main.doc figcaption { font-size: 13px; color: var(--muted); }
+main.doc h2 { margin-top: 36px; font-size: 22px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+main.doc table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+main.doc th, main.doc td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.video-wrap { position: relative; padding-bottom: 56.25%; height: 0; margin: 16px 0; }
+.video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }

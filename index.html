@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anime Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="active">Visualization</a>
+    <a href="documentation.html">Documentation</a>
+    <a href="documentation.html#video">Video</a>
+  </nav>
+
+  <header>
+    <h1>Anime Explorer</h1>
+    <p class="intro">
+      Explore the ~4,700 most-voted anime on MyAnimeList. Hover a dot for details,
+      and click bars in the other charts to filter the scatterplot and the timeline.
+    </p>
+    <p id="status">Loading data…</p>
+  </header>
+
+  <div class="charts">
+    <div class="main">
+      <section>
+        <h2>Are popular titles also highly rated?</h2>
+        <p class="hint">Each dot is one anime. Further right = more votes. Color = original source material.</p>
+        <div id="scatter"></div>
+      </section>
+
+      <section>
+        <h2>When were these anime released?</h2>
+        <p class="hint">Titles per year. The red line shows only the titles matching your current selection (2024 is a partial year in the data).</p>
+        <div id="years"></div>
+      </section>
+    </div>
+
+    <div class="side">
+      <section>
+        <h2>Do original anime score higher than adaptations?</h2>
+        <p class="hint">Average score by source. Click a bar to filter; click again to clear.</p>
+        <div id="bars"></div>
+      </section>
+
+      <section>
+        <h2>Which studios have the most popular titles?</h2>
+        <p class="hint">
+          Measure:
+          <select id="studio-metric">
+            <option value="top500">Titles in the top 500 most popular</option>
+            <option value="totalVotes">Total votes</option>
+            <option value="avgVotes">Average votes per title</option>
+          </select>
+          <br>Click a bar to filter; click again to clear.
+        </p>
+        <div id="studios"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    Data: Manga &amp; Anime dataset 2024 (Kaggle), cleaned for this project.
+    <a href="documentation.html">Read how this was designed &rarr;</a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
